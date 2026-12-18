@@ -1,0 +1,21 @@
+{
+  "name": "jira-ai-triage-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype Atlassian Forge app: LLM-assisted Jira issue triage with human-in-the-loop apply (not deployed)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/triage.test.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

@@ -17,13 +17,13 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
-    - storage:app
   external:
     fetch:
       backend:
-        - "*.openai.com"
+        # Only Anthropic: that is the only external API the code calls.
         - "*.anthropic.com"
 app:
   runtime:
     name: nodejs22.x
-  # id is filled in by `forge register`
+  # id is filled in by `forge register` (requires the owner's Atlassian
+  # developer account; this prototype is not registered or deployed)

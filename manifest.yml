@@ -1,0 +1,29 @@
+modules:
+  jira:issuePanel:
+    - key: ai-triage-panel
+      resource: main
+      resolver:
+        function: resolver
+      viewportSize: medium
+      title: AI Triage
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - "*.openai.com"
+        - "*.anthropic.com"
+app:
+  runtime:
+    name: nodejs22.x
+  # id is filled in by `forge register`

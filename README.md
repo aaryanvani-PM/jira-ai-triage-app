@@ -1,0 +1,45 @@
+# Jira AI Triage - Atlassian Forge App (Prototype)
+
+A Jira Cloud app built on Atlassian Forge that turns a rough issue description into a structured, ready-to-work ticket: suggested title, acceptance criteria, assignee hint, priority, and labels. It productises the LLM-assisted JIRA workflow Aryan built at Silverpush (grounded in PRDs and historical tickets, adopted by multiple PMs, 80% faster ticket creation) as an installable Marketplace-style app.
+
+Status: prototype scaffold. Not published to the Atlassian Marketplace. No usage figures claimed.
+
+## What it does
+- Adds an issue panel in Jira Cloud ("AI Triage").
+- Reads the current issue summary/description via the Jira REST API (Forge `requestJira`).
+- Sends the text to an LLM with a structured prompt and returns JSON: title, acceptance criteria, priority, labels, assignee hint, confidence.
+- Shows suggestions in the panel; the user applies them with one click (update summary, add labels, set priority, add acceptance criteria as a comment). Nothing is written without user confirmation.
+- Fallback rule-based triage (keyword scoring) when no LLM key is configured, so the app is demoable offline.
+
+## Architecture
+- `manifest.yml` - Forge app manifest: `jira:issuePanel` module, resolver function, permissions (`read:jira-work`, `write:jira-work`, `storage:app`).
+- `src/index.js` - Forge resolver: `getTriage` and `applyTriage` handlers.
+- `src/triage.js` - pure triage logic (prompt building, response parsing/validation, rule-based fallback). Unit-tested with plain Node, no Forge runtime needed.
+- `src/frontend.jsx` - UI Kit panel component.
+- `test/triage.test.js` - Node tests for parsing, validation, fallback scoring.
+
+## Run locally (logic tests)
+```
+node --test test/triage.test.js
+```
+
+## Deploy to a Jira Cloud dev site
+Requires Atlassian Forge CLI and a free Atlassian developer account:
+```
+npm install -g @forge/cli
+forge login
+forge register   # creates the app id in manifest.yml
+forge deploy
+forge install    # pick your Jira Cloud site
+```
+Set the LLM key as a Forge environment variable: `forge variables set LLM_API_KEY <key>`.
+
+## Product decisions worth talking about in interviews
+- Human-in-the-loop: suggestions only, one-click apply, never auto-write. Trust and auditability over automation.
+- Structured JSON output with schema validation and a deterministic fallback; the app never breaks the issue view if the LLM fails.
+- Confidence shown per suggestion; low-confidence fields are highlighted, not hidden.
+- Permissions scoped to read/write Jira work items only; no external data retention beyond the LLM call.
+- Roadmap: historical-ticket grounding (RAG over resolved issues), assignee recommendation from ownership history, duplicate detection, admin settings page, Marketplace listing with privacy/security review.
+
+## Resume bullet (use only after deploying to a dev site)
+Built a prototype Atlassian Forge app for Jira Cloud that turns rough issue descriptions into structured tickets with suggested titles, acceptance criteria, priority, and labels, with one-click apply and a rule-based fallback when no LLM is configured.
